@@ -3,6 +3,7 @@ from typing import Any
 from math import prod
 
 def np_where_as_tuple(data, char):
+    # equivalent to list(np.array(np.where(data == target)).T)
     matches = np.where(data == char)
     return [(matches[0][i], matches[1][i]) for i in range(len(matches[0]))]
 
