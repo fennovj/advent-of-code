@@ -10,6 +10,8 @@ def solve_maze_no_tqdm(
         is_target: Callable[[Node], bool],
         adjacent: Callable[[Node], Iterable[tuple[Node, int]]],
         h: Callable[[Node], int] | None = None,
+        track_closed_parents: bool = True,
+        parents_contain_weights: bool = False
 ):
     # This is more intented for 'small' mazes, and if you need to solve a maze
     # in a for-loop and not get dozens of progress bars
@@ -31,7 +33,8 @@ def solve_maze_no_tqdm(
     while f:
         current_f, current_g, current_node = heapq.heappop(f)
         closed.add(current_node)
-        closed_parents[current_node] = open_parents[current_node]
+        if track_closed_parents:
+            closed_parents[current_node] = open_parents[current_node]
         if is_target(current_node):
             path_possible = True
             break
@@ -44,7 +47,11 @@ def solve_maze_no_tqdm(
             if adj not in open or open[adj] > new_f:
                 heapq.heappush(f, (new_f, new_g, adj))
                 open[adj] = new_f
-                open_parents[adj] = current_node
+                if track_closed_parents:
+                    if parents_contain_weights:
+                        open_parents[adj] = current_node, adj_g
+                    else:
+                        open_parents[adj] = current_node
 
     return current_f, closed_parents, path_possible
 
